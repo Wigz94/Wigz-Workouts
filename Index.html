@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>12-Week Workout Tracker</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px 12px 52px;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    select, input, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ex-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .ex-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .prev-line {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-prog {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge-info {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sets-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+    }
+
+    .sets-table th {
+      text-align: left;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0 3px 6px;
+    }
+
+    .sets-table td {
+      padding: 3px;
+    }
+
+    .set-num {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+      width: 38px;
+    }
+
+    .mini-input {
+      width: 100%;
+      min-width: 60px;
+      text-align: center;
+      padding: 9px 6px;
+    }
+
+    .ex-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #07131d;
+      border-color: var(--accent);
+    }
+
+    .log-box {
+      width: 100%;
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .status {
+      font-size: 0.82rem;
+      color: var(--ok);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    .io-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>12-Week Workout Tracker</h1>
+      <div class="sub">Double progression • Compounds 1–2 RIR • Isolation 0–2 RIR • Shows prior week history</div>
+    </header>
+
+    <section class="controls">
+      <label class="field">
+        Week
+        <select id="weekSelect"></select>
+      </label>
+      <label class="field">
+        Variation
+        <select id="varSelect">
+          <option value="A">Variation A (W1, W4, W7, W10)</option>
+          <option value="B">Variation B (W2, W5, W8, W11)</option>
+          <option value="C">Variation C (W3, W6, W9, W12)</option>
+        </select>
+      </label>
+      <label class="field">
+        Workout Day
+        <select id="daySelect">
+          <option value="Upper A">Mon / Upper A</option>
+          <option value="Lower A">Tue / Lower A</option>
+          <option value="Upper B">Thu / Upper B</option>
+          <option value="Lower B">Fri / Lower B</option>
+          <option value="Physique">Sat / Physique + Cardio (Opt.)</option>
+        </select>
+      </label>
+    </section>
+
+    <main id="exercisesContainer"></main>
+
+    <section class="card">
+      <div class="ex-top">
+        <div>
+          <div class="ex-name">Chat Log Output</div>
+          <div class="ex-meta">Copy and paste into your Workout Plan notebook chat or here for progression insights.</div>
+        </div>
+        <button class="primary" id="copyLogBtn" type="button">Copy Log for Chat</button>
+      </div>
+      <textarea id="logPreview" class="log-box" readonly></textarea>
+      <div class="status" id="statusMsg"></div>
+
+      <div class="io-row">
+        <button id="exportBtn" type="button">Export JSON Backup</button>
+        <button id="importBtn" type="button">Import JSON Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROGRAM = {
+      A: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Pull-ups / assisted pull-ups", sets: 3, minReps: 6, maxReps: 10, note: "Compound • 1–2 RIR" },
+          { name: "Seated cable row", sets: 2, minReps: 6, maxReps: 8, note: "1–2 RIR" },
+          { name: "Pec deck fly", sets: 2, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Standing cable curl", sets: 3, minReps: 8, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Cable pushdown", sets: 3, minReps: 8, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower A": [
+          { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0–2 RIR" },
+          { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Dumbbell lateral step-up", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 0–2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "Cable crunch", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Upper B": [
+          { name: "Smith incline press", sets: 3, minReps: 8, maxReps: 12, note: "Compound • 1–2 RIR" },
+          { name: "Chest-supported machine row", sets: 2, minReps: 10, maxReps: 12, note: "1–2 RIR" },
+          { name: "Seated dumbbell shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "1–2 RIR" },
+          { name: "Neutral-grip pulldown", sets: 2, minReps: 10, maxReps: 12, note: "1–2 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Isolation • 0–2 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Dumbbell hammer curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Overhead cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell Bulgarian split squat", sets: 3, minReps: 8, maxReps: 12, note: "Per side • 1–2 RIR" },
+          { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "1–2 RIR" },
+          { name: "Seated or lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "Keep choice consistent" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0–2 RIR" },
+          { name: "Hanging knee raise", sets: 2, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Physique": [
+          { name: "Cable chest fly", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional • 2–3 RIR" },
+          { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Preacher curl", sets: 2, minReps: 10, maxReps: 12, note: "Optional • 2–3 RIR" },
+          { name: "Rope pushdown", sets: 2, minReps: 10, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15–20 min" }
+        ]
+      },
+      B: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Machine lat pulldown", sets: 3, minReps: 8, maxReps: 10, note: "1–2 RIR" },
+          { name: "Supported single-arm dumbbell row", sets: 2, minReps: 8, maxReps: 10, note: "Per side • 1–2 RIR" },
+          { name: "Flat dumbbell press", sets: 2, minReps: 10, maxReps: 12, note: "1–2 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Single-arm cable curl", sets: 3, minReps: 8, maxReps: 12, note: "Per side • 0–2 RIR" },
+          { name: "Triceps dip machine", sets: 3, minReps: 8, maxReps: 12, note: "0–2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower A": [
+          { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Lying leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0–2 RIR" },
+          { name: "Single-leg leg press", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 0–2 RIR" },
+          { name: "Dumbbell walking lunge", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 0–2 RIR" },
+          { name: "Leg press calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "Ab wheel rollout", sets: 2, minReps: 6, maxReps: 10, note: "0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Upper B": [
+          { name: "Barbell incline press", sets: 3, minReps: 8, maxReps: 12, note: "Smith alt • 1–2 RIR" },
+          { name: "Chest-supported dumbbell row", sets: 2, minReps: 10, maxReps: 12, note: "1–2 RIR" },
+          { name: "Arnold press", sets: 2, minReps: 8, maxReps: 12, note: "1–2 RIR" },
+          { name: "Straight-arm cable pulldown", sets: 2, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Isolation • 0–2 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Incline dumbbell curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Dumbbell skull crusher", sets: 3, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell reverse lunge", sets: 3, minReps: 8, maxReps: 12, note: "Per side • 1–2 RIR" },
+          { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "1–2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0–2 RIR" },
+          { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Physique": [
+          { name: "Chest press machine", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional • 2–3 RIR" },
+          { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Dumbbell wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "Optional • 2–3 RIR" },
+          { name: "Supported dumbbell triceps kickback", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Pallof press", sets: 2, minReps: 12, maxReps: 12, note: "Per side • 2–3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15–20 min" }
+        ]
+      },
+      C: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Chin-ups", sets: 3, minReps: 6, maxReps: 10, note: "1–2 RIR" },
+          { name: "Single-arm cable row", sets: 2, minReps: 8, maxReps: 12, note: "Per side • 1–2 RIR" },
+          { name: "Independent-arm plate-loaded flat chest press", sets: 2, minReps: 10, maxReps: 15, note: "1–2 RIR" },
+          { name: "Leaning cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Preacher curl", sets: 3, minReps: 8, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Overhead dumbbell triceps extension", sets: 3, minReps: 8, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower A": [
+          { name: "Plate-loaded leg press", sets: 3, minReps: 6, maxReps: 8, note: "Compound • 1–2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0–2 RIR" },
+          { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "Isolation • 0–2 RIR" },
+          { name: "Dumbbell lateral lunge", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 0–2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Upper B": [
+          { name: "Independent-arm plate-loaded incline press", sets: 3, minReps: 8, maxReps: 12, note: "Compound • 1–2 RIR" },
+          { name: "Single-arm cable row", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 1–2 RIR" },
+          { name: "Smith machine shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "1–2 RIR" },
+          { name: "Machine lat pulldown", sets: 2, minReps: 10, maxReps: 12, note: "1–2 RIR" },
+          { name: "Single-arm cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Per side • 0–2 RIR" },
+          { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Bayesian cable curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation • 0–2 RIR" },
+          { name: "Single-arm cross-body cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "Per side • 0–2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell step-up", sets: 3, minReps: 8, maxReps: 12, note: "Per side • 1–2 RIR" },
+          { name: "Hack squat", sets: 3, minReps: 10, maxReps: 15, note: "1–2 RIR" },
+          { name: "Lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "0–2 RIR" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0–2 RIR" },
+          { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0–2 RIR" },
+          { name: "Cable woodchopper", sets: 2, minReps: 10, maxReps: 15, note: "Per side • 0–2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10–15 min" }
+        ],
+        "Physique": [
+          { name: "Low-to-high cable fly", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Seated dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional • 2–3 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Single-arm cable curl", sets: 2, minReps: 10, maxReps: 12, note: "Per side • 2–3 RIR" },
+          { name: "Triceps dip machine", sets: 2, minReps: 10, maxReps: 15, note: "Optional • 2–3 RIR" },
+          { name: "Reverse wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "Optional • 2–3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15–20 min" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "d2r_12wk_workout_tracker_v2";
+    let state = loadState();
+
+    const weekSelect = document.getElementById("weekSelect");
+    const varSelect = document.getElementById("varSelect");
+    const daySelect = document.getElementById("daySelect");
+    const container = document.getElementById("exercisesContainer");
+    const logPreview = document.getElementById("logPreview");
+    const statusMsg = document.getElementById("statusMsg");
+
+    for (let w = 1; w <= 12; w++) {
+      const opt = document.createElement("option");
+      opt.value = String(w);
+      opt.textContent = `Week ${w}`;
+      weekSelect.appendChild(opt);
+    }
+
+    weekSelect.value = state.week || "1";
+    varSelect.value = state.variation || "A";
+    daySelect.value = state.day || "Upper A";
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { logs: {} };
+      } catch {
+        return { logs: {} };
+      }
+    }
+
+    function saveState() {
+      state.week = weekSelect.value;
+      state.variation = varSelect.value;
+      state.day = daySelect.value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function sessionKey(w = weekSelect.value, v = varSelect.value, d = daySelect.value) {
+      return `W${w}_${v}_${d}`;
+    }
+
+    function formatSetSummary(rows) {
+      if (!Array.isArray(rows)) return "";
+      const parts = rows
+        .filter(r => r && (r.weight !== "" || r.reps !== "" || r.rir !== ""))
+        .map(r => {
+          const wt = r.weight !== "" ? `${r.weight}lb` : "BW/—";
+          const rp = r.reps !== "" ? `x${r.reps}` : "";
+          const rir = r.rir !== "" ? ` @${r.rir}RIR` : "";
+          return `${wt}${rp}${rir}`;
+        });
+      return parts.join(", ");
+    }
+
+    function findPreviousLog(exName) {
+      const curW = Number(weekSelect.value);
+      const curV = varSelect.value;
+      const curD = daySelect.value;
+
+      // 1. Check previous week for same variation/day
+      if (curW > 1) {
+        const prevWeekRows = state.logs?.[sessionKey(curW - 1, curV, curD)]?.[exName];
+        const summary = formatSetSummary(prevWeekRows);
+        if (summary) return `Last week (W${curW - 1} ${curV} ${curD}): ${summary}`;
+      }
+
+      // 2. Check previous 3-week cycle match (e.g., W4 A -> W1 A)
+      if (curW > 3) {
+        const prevCycleRows = state.logs?.[sessionKey(curW - 3, curV, curD)]?.[exName];
+        const summary = formatSetSummary(prevCycleRows);
+        if (summary) return `Prior ${curV} cycle (W${curW - 3} ${curD}): ${summary}`;
+      }
+
+      // 3. Fallback: most recent prior week entry for this exercise name across any variation/day
+      for (let w = curW - 1; w >= 1; w--) {
+        for (const v of ["A", "B", "C"]) {
+          for (const d of Object.keys(PROGRAM[v])) {
+            const rows = state.logs?.[sessionKey(w, v, d)]?.[exName];
+            const summary = formatSetSummary(rows);
+            if (summary) return `W${w} (${v} ${d}): ${summary}`;
+          }
+        }
+      }
+
+      return "No prior log yet for this exercise";
+    }
+
+    function getExerciseLog(exName, setCount) {
+      const sk = sessionKey();
+      state.logs[sk] = state.logs[sk] || {};
+      if (!state.logs[sk][exName]) {
+        state.logs[sk][exName] = Array.from({ length: setCount }, () => ({
+          weight: "",
+          reps: "",
+          rir: ""
+        }));
+      }
+      return state.logs[sk][exName];
+    }
+
+    function isReadyToProgress(ex, rows) {
+      if (ex.name.toLowerCase().includes("cardio")) return false;
+      const filled = rows.filter(r => r.reps !== "" && Number(r.reps) >= ex.maxReps);
+      return rows.length > 0 && filled.length === rows.length;
+    }
+
+    function render() {
+      saveState();
+      const v = varSelect.value;
+      const d = daySelect.value;
+      const exercises = PROGRAM[v][d] || [];
+      container.innerHTML = "";
+
+      exercises.forEach((ex) => {
+        const rows = getExerciseLog(ex.name, ex.sets);
+        const ready = isReadyToProgress(ex, rows);
+        const prevText = findPreviousLog(ex.name);
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const top = document.createElement("div");
+        top.className = "ex-top";
+        top.innerHTML = `
+          <div>
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-meta">${ex.sets} sets × ${ex.minReps}–${ex.maxReps} reps • ${ex.note}</div>
+          </div>
+          ${ready ? `<span class="badge badge-prog">Ready to Increase Weight</span>` : `<span class="badge badge-info">${ex.minReps}–${ex.maxReps} reps</span>`}
+        `;
+        card.appendChild(top);
+
+        const prevDiv = document.createElement("div");
+        prevDiv.className = "prev-line";
+        prevDiv.textContent = prevText;
+        card.appendChild(prevDiv);
+
+        const table = document.createElement("table");
+        table.className = "sets-table";
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Set</th>
+              <th>Weight</th>
+              <th>Reps</th>
+              <th>RIR</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+        rows.forEach((r, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="set-num">S${idx + 1}</td>
+            <td><input class="mini-input" type="number" inputmode="decimal" step="any" placeholder="wt" value="${r.weight}" data-idx="${idx}" data-field="weight" /></td>
+            <td><input class="mini-input" type="number" inputmode="numeric" step="1" placeholder="${ex.minReps}–${ex.maxReps}" value="${r.reps}" data-idx="${idx}" data-field="reps" /></td>
+            <td><input class="mini-input" type="number" inputmode="decimal" step="0.5" placeholder="RIR" value="${r.rir}" data-idx="${idx}" data-field="rir" /></td>
+          `;
+          tr.querySelectorAll("input").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              const i = Number(e.target.dataset.idx);
+              const f = e.target.dataset.field;
+              rows[i][f] = e.target.value;
+              saveState();
+              updateLogPreview();
+            });
+            inp.addEventListener("change", () => render());
+          });
+          tbody.appendChild(tr);
+        });
+
+        card.appendChild(table);
+
+        if (ex.sets > 1) {
+          const actions = document.createElement("div");
+          actions.className = "ex-actions";
+          const copyWtBtn = document.createElement("button");
+          copyWtBtn.type = "button";
+          copyWtBtn.textContent = "Copy Set 1 Wt to All Sets";
+          copyWtBtn.addEventListener("click", () => {
+            const firstWt = rows[0]?.weight;
+            if (firstWt === "" || firstWt === undefined) return;
+            rows.forEach((r) => { r.weight = firstWt; });
+            saveState();
+            render();
+          });
+          actions.appendChild(copyWtBtn);
+          card.appendChild(actions);
+        }
+
+        container.appendChild(card);
+      });
+
+      updateLogPreview();
+    }
+
+    function updateLogPreview() {
+      const w = weekSelect.value;
+      const v = varSelect.value;
+      const d = daySelect.value;
+      const exercises = PROGRAM[v][d] || [];
+      const lines = [`Week ${w} (Var ${v}) — ${d}`];
+
+      exercises.forEach((ex) => {
+        const rows = getExerciseLog(ex.name, ex.sets);
+        const parts = rows
+          .filter(r => r.weight !== "" || r.reps !== "" || r.rir !== "")
+          .map((r, i) => {
+            const wt = r.weight !== "" ? `${r.weight}lb` : "BW/—";
+            const rp = r.reps !== "" ? `x${r.reps}` : "";
+            const rir = r.rir !== "" ? ` @${r.rir}RIR` : "";
+            return `S${i + 1}:${wt}${rp}${rir}`;
+          });
+        if (parts.length > 0) {
+          lines.push(`- ${ex.name}: ${parts.join(", ")}`);
+        }
+      });
+
+      logPreview.value = lines.length > 1 ? lines.join("\n") : `${lines[0]}\n(Enter weights/reps above to generate log)`;
+    }
+
+    document.getElementById("copyLogBtn").addEventListener("click", async () => {
+      updateLogPreview();
+      const text = logPreview.value;
+      try {
+        await navigator.clipboard.writeText(text);
+        statusMsg.textContent = "Copied to clipboard—paste into your Workout Plan notebook chat or here.";
+      } catch {
+        logPreview.select();
+        document.execCommand("copy");
+        statusMsg.textContent = "Selected log text—press Copy/Paste to send to chat.";
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "workout-tracker-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusMsg.textContent = "Exported JSON backup.";
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === "object" && parsed.logs) {
+            state = parsed;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            render();
+            statusMsg.textContent = "Imported backup successfully.";
+          }
+        } catch {
+          statusMsg.textContent = "Could not read backup file.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    [weekSelect, varSelect, daySelect].forEach((el) => el.addEventListener("change", render));
+    render();
+  </script>
+</body>
+</html>
