@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wigz Workoutz — 12-Week Tracker</title>
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --ok: #22c55e;
+    --ok-soft: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 16px 12px 56px;
+  }
+  .app { max-width: 900px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.84rem; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: var(--surface-2); border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  button.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); background: var(--danger-soft); }
+  button.active-tab { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    background: var(--surface);
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .week-pills { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+  .week-pill { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
+  .week-pill.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+  .day-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .day-tab { padding: 8px 13px; border-radius: 9px; font-size: 0.84rem; }
+  .day-tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .session-banner, .cardio-box, .exercise-card, .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .session-banner, .cardio-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--accent-soft); color: var(--accent); }
+  .badge-green { background: var(--ok-soft); color: var(--ok); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .ex-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ex-title { font-size: 1rem; font-weight: 700; }
+  .ex-meta { color: var(--muted); font-size: 0.81rem; }
+  .ex-note { color: var(--amber); font-size: 0.77rem; margin-top: 2px; }
+  .ex-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sets-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .sets-table th {
+    text-align: left;
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sets-table td { padding: 6px; vertical-align: middle; }
+  input[type="number"], input[type="text"] {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 0.88rem;
+    width: 100%;
+  }
+  input[type="number"].set-input { width: 84px; text-align: center; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .prev-hint {
+    font-size: 0.76rem;
+    color: var(--accent);
+    background: var(--accent-soft);
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-top: 5px;
+  }
+  .swap-box {
+    margin-top: 10px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+  .log-output {
+    width: 100%;
+    min-height: 150px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    margin-top: 8px;
+  }
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .stat-value { font-size: 1.4rem; font-weight: 700; color: var(--accent); margin: 4px 0; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--ok);
+    color: #052e16;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>12-Week Workout Tracker</h1>
+      <div class="subtitle">Variations A, B &amp; C • Add/Remove Sets • Swap &amp; Add Exercises • Auto-saved</div>
+    </div>
+    <div class="top-actions">
+      <button id="tabWorkoutBtn" class="active-tab" onclick="switchView('workout')">Workout Log</button>
+      <button id="tabInsightsBtn" onclick="switchView('insights')">Progress &amp; Insights</button>
+      <button class="primary" onclick="copyChatLog()">Copy Log for Chat</button>
+      <button onclick="exportJSON()">Export Backup</button>
+      <button onclick="document.getElementById('importFile').click()">Import Backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <span style="font-size:0.82rem;color:var(--muted);font-weight:600;">Week:</span>
+    <div class="week-pills" id="weekPills"></div>
+  </div>
+
+  <div id="workoutView">
+    <div class="day-tabs" id="dayTabs"></div>
+    <div class="session-banner" id="sessionBanner"></div>
+    <div id="exerciseList"></div>
+
+    <div style="margin-bottom:14px;">
+      <button type="button" class="primary" onclick="toggleAddExerciseForm()">+ Add Exercise / Alternate</button>
+    </div>
+
+    <div class="exercise-card" id="addExerciseForm" style="display:none;">
+      <div class="ex-title" style="margin-bottom:8px;">Add Custom or Alternate Exercise</div>
+      <div class="form-grid">
+        <input type="text" id="newExName" placeholder="Exercise name (e.g., Seated machine fly)" />
+        <input type="number" id="newExSets" min="1" max="12" value="2" placeholder="Sets" />
+        <input type="number" id="newExMin" min="1" max="50" value="10" placeholder="Min reps" />
+        <input type="number" id="newExMax" min="1" max="50" value="15" placeholder="Max reps" />
+      </div>
+      <div class="ex-actions">
+        <button type="button" class="primary" onclick="addCustomExercise()">Save to Session</button>
+        <button type="button" onclick="toggleAddExerciseForm()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="cardio-box" id="cardioBox"></div>
+
+    <div class="exercise-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <div class="ex-title">Formatted Chat Log Preview</div>
+          <div class="ex-meta">Paste directly into chat for week-over-week progression feedback</div>
+        </div>
+        <button type="button" onclick="copyChatLog()">Copy to Clipboard</button>
+      </div>
+      <textarea id="chatLogPreview" class="log-output" readonly></textarea>
+    </div>
+  </div>
+
+  <div id="insightsView" style="display:none;">
+    <div class="insights-grid" id="insightsSummary"></div>
+    <div class="exercise-card" id="progressionTableCard"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+const WEEK_VARIATION = {
+  1: "A", 2: "B", 3: "C", 4: "A", 5: "B", 6: "C",
+  7: "A", 8: "B", 9: "C", 10: "A", 11: "B", 12: "C"
+};
+
+const DAYS = [
+  { key: "Mon Upper A", label: "Mon • Upper A", rir: "1–2 RIR compounds / 0–2 RIR iso" },
+  { key: "Tue Lower A", label: "Tue • Lower A", rir: "1–2 RIR compounds / 0–2 RIR iso" },
+  { key: "Wed Walk", label: "Wed • Walk", rir: "25–30 min brisk walk" },
+  { key: "Thu Upper B", label: "Thu • Upper B", rir: "1–2 RIR compounds / 0–2 RIR iso" },
+  { key: "Fri Lower B", label: "Fri • Lower B", rir: "1–2 RIR compounds / 0–2 RIR iso" },
+  { key: "Sat Optional", label: "Sat • Optional", rir: "2–3 RIR + 15–20 min cardio" }
+];
+
+const PROGRAM = {
+  A: {
+    "Mon Upper A": {
+      exercises: [
+        { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "" },
+        { name: "Pull-ups / assisted pull-ups", sets: 3, minReps: 6, maxReps: 10, note: "" },
+        { name: "Seated cable row", sets: 2, minReps: 6, maxReps: 8, note: "" },
+        { name: "Pec deck fly", sets: 2, minReps: 10, maxReps: 15, note: "" },
+        { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Standing cable curl", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Cable pushdown", sets: 3, minReps: 8, maxReps: 12, note: "" }
+      ],
+      cardio: "Incline treadmill (10–15 min)"
+    },
+    "Tue Lower A": {
+      exercises: [
+        { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "" },
+        { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Dumbbell lateral step-up", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Cable crunch", sets: 2, minReps: 12, maxReps: 15, note: "" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Wed Walk": { exercises: [], cardio: "Brisk walk (25–30 min)" },
+    "Thu Upper B": {
+      exercises: [
+        { name: "Smith incline press", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Chest-supported machine row", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Seated dumbbell shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "" },
+        { name: "Neutral-grip pulldown", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "" },
+        { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Dumbbell hammer curl", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Overhead cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "" }
+      ],
+      cardio: "Treadmill / elliptical (10–15 min)"
+    },
+    "Fri Lower B": {
+      exercises: [
+        { name: "Dumbbell Bulgarian split squat", sets: 3, minReps: 8, maxReps: 12, note: "Reps per side" },
+        { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Seated or lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "Keep choice consistent" },
+        { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "" },
+        { name: "Hanging knee raise", sets: 2, minReps: 10, maxReps: 15, note: "" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Sat Optional": {
+      exercises: [
+        { name: "Cable chest fly", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "" },
+        { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Preacher curl", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Rope pushdown", sets: 2, minReps: 10, maxReps: 15, note: "" },
+        { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "" }
+      ],
+      cardio: "Choice cardio (15–20 min)"
+    }
+  },
+  B: {
+    "Mon Upper A": {
+      exercises: [
+        { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "" },
+        { name: "Machine lat pulldown", sets: 3, minReps: 8, maxReps: 10, note: "" },
+        { name: "Supported single-arm dumbbell row", sets: 2, minReps: 8, maxReps: 10, note: "Reps per side" },
+        { name: "Flat dumbbell press", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Single-arm cable curl", sets: 3, minReps: 8, maxReps: 12, note: "Reps per side" },
+        { name: "Triceps dip machine", sets: 3, minReps: 8, maxReps: 12, note: "" }
+      ],
+      cardio: "Incline treadmill (10–15 min)"
+    },
+    "Tue Lower A": {
+      exercises: [
+        { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "" },
+        { name: "Lying leg curl", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Single-leg leg press", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Dumbbell walking lunge", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Leg press calf raise", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Ab wheel rollout", sets: 2, minReps: 6, maxReps: 10, note: "" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Wed Walk": { exercises: [], cardio: "Brisk walk (25–30 min)" },
+    "Thu Upper B": {
+      exercises: [
+        { name: "Barbell incline press", sets: 3, minReps: 8, maxReps: 12, note: "Smith incline press is an alternative" },
+        { name: "Chest-supported dumbbell row", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Arnold press", sets: 2, minReps: 8, maxReps: 12, note: "" },
+        { name: "Straight-arm cable pulldown", sets: 2, minReps: 10, maxReps: 15, note: "" },
+        { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "" },
+        { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Incline dumbbell curl", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Dumbbell skull crusher", sets: 3, minReps: 10, maxReps: 15, note: "" }
+      ],
+      cardio: "Treadmill / elliptical (10–15 min)"
+    },
+    "Fri Lower B": {
+      exercises: [
+        { name: "Dumbbell reverse lunge", sets: 3, minReps: 8, maxReps: 12, note: "Reps per side" },
+        { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Seated leg curl", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Standing calf raise", sets: 3, minReps: 12, maxReps: 20, note: "" },
+        { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Sat Optional": {
+      exercises: [
+        { name: "Chest press machine", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "" },
+        { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Dumbbell wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "" },
+        { name: "Supported dumbbell triceps kickback", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Pallof press", sets: 2, minReps: 12, maxReps: 12, note: "Reps per side" }
+      ],
+      cardio: "Choice cardio (15–20 min)"
+    }
+  },
+  C: {
+    "Mon Upper A": {
+      exercises: [
+        { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "" },
+        { name: "Chin-ups", sets: 3, minReps: 6, maxReps: 10, note: "" },
+        { name: "Single-arm cable row", sets: 2, minReps: 8, maxReps: 12, note: "Reps per side" },
+        { name: "Independent-arm plate-loaded flat chest press", sets: 2, minReps: 10, maxReps: 15, note: "" },
+        { name: "Leaning cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Preacher curl", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Overhead dumbbell triceps extension", sets: 3, minReps: 8, maxReps: 12, note: "" }
+      ],
+      cardio: "Incline treadmill (10–15 min)"
+    },
+    "Tue Lower A": {
+      exercises: [
+        { name: "Plate-loaded leg press", sets: 3, minReps: 6, maxReps: 8, note: "" },
+        { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Dumbbell lateral lunge", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Wed Walk": { exercises: [], cardio: "Brisk walk (25–30 min)" },
+    "Thu Upper B": {
+      exercises: [
+        { name: "Independent-arm plate-loaded incline press", sets: 3, minReps: 8, maxReps: 12, note: "" },
+        { name: "Single-arm cable row", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Smith machine shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "" },
+        { name: "Machine lat pulldown", sets: 2, minReps: 10, maxReps: 12, note: "" },
+        { name: "Single-arm cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Reps per side" },
+        { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Bayesian cable curl", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Single-arm cross-body cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "Reps per side" }
+      ],
+      cardio: "Treadmill / elliptical (10–15 min)"
+    },
+    "Fri Lower B": {
+      exercises: [
+        { name: "Dumbbell step-up", sets: 3, minReps: 8, maxReps: 12, note: "Reps per side" },
+        { name: "Hack squat", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "Lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "" },
+        { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "" },
+        { name: "Cable woodchopper", sets: 2, minReps: 10, maxReps: 15, note: "Reps per side" }
+      ],
+      cardio: "Bike (10–15 min)"
+    },
+    "Sat Optional": {
+      exercises: [
+        { name: "Low-to-high cable fly", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Seated dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "" },
+        { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "" },
+        { name: "Single-arm cable curl", sets: 2, minReps: 10, maxReps: 12, note: "Reps per side" },
+        { name: "Triceps dip machine", sets: 2, minReps: 10, maxReps: 15, note: "" },
+        { name: "Reverse wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "" }
+      ],
+      cardio: "Choice cardio (15–20 min)"
+    }
+  }
+};
+
+const STORAGE_KEY = "workout_tracker_12w_v1";
+let state = loadState();
+let currentWeek = 1;
+let currentDay = "Thu Upper B";
+let openSwapIdx = null;
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateChatPreview();
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1700);
+}
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+function getSessionData(week, day) {
+  const k = `w${week}|${day}`;
+  if (!state[k]) state[k] = { sets: {}, swaps: {}, extraExercises: [], cardioDone: false, cardioMin: "" };
+  if (!state[k].sets) state[k].sets = {};
+  if (!state[k].swaps) state[k].swaps = {};
+  if (!Array.isArray(state[k].extraExercises)) state[k].extraExercises = [];
+  return state[k];
+}
+function getPrevSameVariationData(week, day, exIndex) {
+  const varNow = WEEK_VARIATION[week];
+  for (let w = week - 1; w >= 1; w--) {
+    if (WEEK_VARIATION[w] === varNow) {
+      const prevSession = state[`w${w}|${day}`];
+      if (prevSession && prevSession.sets && prevSession.sets[exIndex]) {
+        return { week: w, sets: prevSession.sets[exIndex] };
+      }
+    }
+  }
+  return null;
+}
+function renderWeekPills() {
+  const wrap = document.getElementById("weekPills");
+  wrap.innerHTML = "";
+  for (let w = 1; w <= 12; w++) {
+    const btn = document.createElement("button");
+    btn.className = "week-pill" + (w === currentWeek ? " active" : "");
+    btn.textContent = `W${w} (${WEEK_VARIATION[w]})`;
+    btn.onclick = () => { currentWeek = w; openSwapIdx = null; renderAll(); };
+    wrap.appendChild(btn);
+  }
+}
+function renderDayTabs() {
+  const wrap = document.getElementById("dayTabs");
+  wrap.innerHTML = "";
+  DAYS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "day-tab" + (d.key === currentDay ? " active" : "");
+    btn.textContent = d.label;
+    btn.onclick = () => { currentDay = d.key; openSwapIdx = null; renderAll(); };
+    wrap.appendChild(btn);
+  });
+}
+function checkProgressionReady(ex, setArray) {
+  if (!setArray || setArray.length < 1) return false;
+  for (let i = 0; i < setArray.length; i++) {
+    const s = setArray[i];
+    if (!s || !s.reps || Number(s.reps) < ex.maxReps) return false;
+    if (s.rir !== "" && s.rir !== undefined && Number(s.rir) > 2) return false;
+  }
+  return true;
+}
+function renderExerciseCard(ex, idx, setArr, isExtra, prevText, isSwapped) {
+  const ready = checkProgressionReady(ex, setArr);
+  const rowsHtml = setArr.map((row, sIdx) => `
+    <tr>
+      <td style="font-weight:600;color:var(--muted);width:54px;">Set ${sIdx + 1}</td>
+      <td><input class="set-input" type="number" step="0.5" placeholder="lbs/kg" value="${row.weight || ""}" oninput="updateSet(${idx},${sIdx},'weight',this.value,${isExtra})" /></td>
+      <td><input class="set-input" type="number" step="1" placeholder="${ex.minReps}–${ex.maxReps}" value="${row.reps || ""}" oninput="updateSet(${idx},${sIdx},'reps',this.value,${isExtra})" /></td>
+      <td><input class="set-input" type="number" step="0.5" min="0" max="5" placeholder="RIR" value="${row.rir !== undefined ? row.rir : ""}" oninput="updateSet(${idx},${sIdx},'rir',this.value,${isExtra})" /></td>
+    </tr>
+  `).join("");
+
+  const swapBoxHtml = (!isExtra && openSwapIdx === idx) ? `
+    <div class="swap-box">
+      <div class="ex-meta" style="margin-bottom:6px;font-weight:600;">Swap exercise for this session</div>
+      <div class="form-grid">
+        <input type="text" id="swapName_${idx}" value="${escapeHtml(ex.name)}" placeholder="Alternate exercise name" />
+        <input type="number" id="swapMin_${idx}" value="${ex.minReps}" min="1" max="50" placeholder="Min" />
+        <input type="number" id="swapMax_${idx}" value="${ex.maxReps}" min="1" max="50" placeholder="Max" />
+        <button type="button" class="primary" onclick="saveSwap(${idx})">Apply Swap</button>
+      </div>
+      <div class="ex-actions">
+        ${isSwapped ? `<button type="button" onclick="resetSwap(${idx})">Reset to Plan</button>` : ""}
+        <button type="button" onclick="toggleSwap(${idx})">Cancel</button>
+      </div>
+    </div>
+  ` : "";
+
+  return `
+    <div class="exercise-card">
+      <div class="ex-header">
+        <div>
+          <div class="ex-title">
+            ${escapeHtml(ex.name)}
+            ${isExtra ? `<span class="badge badge-amber" style="margin-left:6px;">Added</span>` : ""}
+            ${isSwapped ? `<span class="badge badge-blue" style="margin-left:6px;">Swapped</span>` : ""}
+          </div>
+          <div class="ex-meta">${setArr.length} sets × ${ex.minReps}–${ex.maxReps} reps</div>
+          ${ex.note ? `<div class="ex-note">${escapeHtml(ex.note)}</div>` : ""}
+          ${prevText ? `<div class="prev-hint">${prevText}</div>` : ""}
+        </div>
+        <div class="ex-actions">
+          ${ready ? `<span class="badge badge-green">Ready to Increase Weight!</span>` : ""}
+          <button type="button" onclick="copySet1Weight(${idx},${isExtra})">Copy Set 1 Wt</button>
+          <button type="button" onclick="addExerciseSet(${idx},${isExtra})">+ Set</button>
+          <button type="button" onclick="removeExerciseSet(${idx},${isExtra})">− Set</button>
+          ${!isExtra ? `<button type="button" onclick="toggleSwap(${idx})">Swap</button>` : `<button type="button" class="danger" onclick="deleteCustomExercise(${idx})">Delete</button>`}
+        </div>
+      </div>
+      ${swapBoxHtml}
+      <table class="sets-table">
+        <thead><tr><th>Set</th><th>Weight</th><th>Reps</th><th>RIR</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+function renderSession() {
+  const variation = WEEK_VARIATION[currentWeek];
+  const sessionSpec = PROGRAM[variation][currentDay];
+  const dayInfo = DAYS.find(d => d.key === currentDay);
+  const sessionData = getSessionData(currentWeek, currentDay);
+
+  document.getElementById("sessionBanner").innerHTML = `
+    <div>
+      <div style="font-size:1.05rem;font-weight:700;">Week ${currentWeek} • Variation ${variation} — ${currentDay}</div>
+      <div class="ex-meta">${dayInfo.rir} • Double progression: bump weight at top of rep range</div>
+    </div>
+    <span class="badge badge-blue">Variation ${variation}</span>
+  `;
+
+  const listEl = document.getElementById("exerciseList");
+  let html = "";
+  if (!sessionSpec.exercises.length && !sessionData.extraExercises.length) {
+    html += `<div class="exercise-card"><div class="ex-title">Active Recovery / Conditioning Day</div><div class="ex-meta">No resistance exercises scheduled for ${currentDay}.</div></div>`;
+  } else {
+    sessionSpec.exercises.forEach((baseEx, exIdx) => {
+      const swap = sessionData.swaps[exIdx];
+      const ex = swap ? { ...baseEx, name: swap.name, minReps: swap.minReps, maxReps: swap.maxReps, note: `Swapped for: ${baseEx.name}` } : baseEx;
+      if (!sessionData.sets[exIdx] || !sessionData.sets[exIdx].length) {
+        sessionData.sets[exIdx] = Array.from({ length: baseEx.sets }, () => ({ weight: "", reps: "", rir: "" }));
+      }
+      const setArr = sessionData.sets[exIdx];
+      const prev = getPrevSameVariationData(currentWeek, currentDay, exIdx);
+      let prevText = "No prior log for this variation yet";
+      if (prev) {
+        const formatted = prev.sets
+          .filter(s => s && (s.weight !== "" || s.reps !== ""))
+          .map(s => `${s.weight || "?"}×${s.reps || "?"}${s.rir !== "" ? `@${s.rir}RIR` : ""}`)
+          .join(", ");
+        if (formatted) prevText = `Last Var ${variation} (W${prev.week}): ${formatted}`;
+      }
+      html += renderExerciseCard(ex, exIdx, setArr, false, prevText, !!swap);
+    });
+    sessionData.extraExercises.forEach((ex, exIdx) => {
+      if (!ex.setsData || !ex.setsData.length) ex.setsData = [{ weight: "", reps: "", rir: "" }];
+      html += renderExerciseCard(ex, exIdx, ex.setsData, true, "", false);
+    });
+  }
+  listEl.innerHTML = html;
+
+  document.getElementById("cardioBox").innerHTML = `
+    <div>
+      <div class="ex-title">Cardio: ${sessionSpec.cardio}</div>
+      <div class="ex-meta">Log duration if completed</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input class="set-input" type="number" step="1" placeholder="Min" value="${sessionData.cardioMin || ""}" oninput="updateCardioMin(this.value)" />
+      <button type="button" class="${sessionData.cardioDone ? "primary" : ""}" onclick="toggleCardioDone()">${sessionData.cardioDone ? "Completed ✓" : "Mark Done"}</button>
+    </div>
+  `;
+  updateChatPreview();
+}
+function updateSet(exIdx, sIdx, field, val, isExtra) {
+  const s = getSessionData(currentWeek, currentDay);
+  const arr = isExtra ? s.extraExercises[exIdx].setsData : s.sets[exIdx];
+  arr[sIdx][field] = val;
+  saveState();
+}
+function addExerciseSet(exIdx, isExtra) {
+  const s = getSessionData(currentWeek, currentDay);
+  const arr = isExtra ? s.extraExercises[exIdx].setsData : s.sets[exIdx];
+  const last = arr[arr.length - 1];
+  arr.push({ weight: last ? last.weight : "", reps: "", rir: "" });
+  saveState(); renderSession(); showToast("Set added");
+}
+function removeExerciseSet(exIdx, isExtra) {
+  const s = getSessionData(currentWeek, currentDay);
+  const arr = isExtra ? s.extraExercises[exIdx].setsData : s.sets[exIdx];
+  if (arr.length > 1) { arr.pop(); saveState(); renderSession(); showToast("Set removed"); }
+}
+function copySet1Weight(exIdx, isExtra) {
+  const s = getSessionData(currentWeek, currentDay);
+  const arr = isExtra ? s.extraExercises[exIdx].setsData : s.sets[exIdx];
+  if (!arr || !arr[0] || arr[0].weight === "") { showToast("Enter Set 1 weight first"); return; }
+  const w1 = arr[0].weight;
+  for (let i = 1; i < arr.length; i++) arr[i].weight = w1;
+  saveState(); renderSession(); showToast(`Copied ${w1} across all sets`);
+}
+function toggleSwap(exIdx) { openSwapIdx = openSwapIdx === exIdx ? null : exIdx; renderSession(); }
+function saveSwap(exIdx) {
+  const name = document.getElementById(`swapName_${exIdx}`).value.trim();
+  const minReps = Math.max(1, Number(document.getElementById(`swapMin_${exIdx}`).value) || 8);
+  const maxReps = Math.max(minReps, Number(document.getElementById(`swapMax_${exIdx}`).value) || 12);
+  if (!name) return;
+  const s = getSessionData(currentWeek, currentDay);
+  s.swaps[exIdx] = { name, minReps, maxReps };
+  openSwapIdx = null; saveState(); renderSession(); showToast("Exercise swapped");
+}
+function resetSwap(exIdx) {
+  const s = getSessionData(currentWeek, currentDay);
+  delete s.swaps[exIdx];
+  openSwapIdx = null; saveState(); renderSession(); showToast("Reset to planned exercise");
+}
+function toggleAddExerciseForm() {
+  const el = document.getElementById("addExerciseForm");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function addCustomExercise() {
+  const name = document.getElementById("newExName").value.trim();
+  const sets = Math.max(1, Number(document.getElementById("newExSets").value) || 2);
+  const minReps = Math.max(1, Number(document.getElementById("newExMin").value) || 10);
+  const maxReps = Math.max(minReps, Number(document.getElementById("newExMax").value) || 15);
+  if (!name) return;
+  const s = getSessionData(currentWeek, currentDay);
+  s.extraExercises.push({
+    name, minReps, maxReps, note: "Added for this session",
+    setsData: Array.from({ length: sets }, () => ({ weight: "", reps: "", rir: "" }))
+  });
+  saveState();
+  document.getElementById("newExName").value = "";
+  toggleAddExerciseForm(); renderSession(); showToast("Exercise added");
+}
+function deleteCustomExercise(exIdx) {
+  const s = getSessionData(currentWeek, currentDay);
+  s.extraExercises.splice(exIdx, 1);
+  saveState(); renderSession(); showToast("Exercise deleted");
+}
+function updateCardioMin(val) { getSessionData(currentWeek, currentDay).cardioMin = val; saveState(); }
+function toggleCardioDone() {
+  const s = getSessionData(currentWeek, currentDay);
+  s.cardioDone = !s.cardioDone;
+  saveState(); renderSession();
+}
+function buildChatLogText() {
+  const variation = WEEK_VARIATION[currentWeek];
+  const sessionSpec = PROGRAM[variation][currentDay];
+  const s = getSessionData(currentWeek, currentDay);
+  const lines = [`Week ${currentWeek} (Var ${variation}) — ${currentDay}`];
+  sessionSpec.exercises.forEach((baseEx, exIdx) => {
+    const swap = s.swaps[exIdx];
+    const exName = swap ? `${swap.name} (swap for ${baseEx.name})` : baseEx.name;
+    const parts = (s.sets[exIdx] || [])
+      .filter(set => set && (set.weight !== "" || set.reps !== ""))
+      .map((set, i) => `S${i + 1}:${set.weight || "?"}lbx${set.reps || "?"}${set.rir !== "" ? ` @${set.rir}RIR` : ""}`);
+    if (parts.length) lines.push(`- ${exName}: ${parts.join(", ")}`);
+  });
+  s.extraExercises.forEach(ex => {
+    const parts = (ex.setsData || [])
+      .filter(set => set && (set.weight !== "" || set.reps !== ""))
+      .map((set, i) => `S${i + 1}:${set.weight || "?"}lbx${set.reps || "?"}${set.rir !== "" ? ` @${set.rir}RIR` : ""}`);
+    if (parts.length) lines.push(`- ${ex.name} (added): ${parts.join(", ")}`);
+  });
+  if (s.cardioDone || s.cardioMin) lines.push(`- Cardio (${sessionSpec.cardio}): ${s.cardioMin || "done"} min`);
+  return lines.join("\n");
+}
+function updateChatPreview() {
+  const el = document.getElementById("chatLogPreview");
+  if (el) el.value = buildChatLogText();
+}
+function copyChatLog() {
+  navigator.clipboard?.writeText(buildChatLogText()).catch(() => {});
+  showToast("Workout log copied for chat!");
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "workout-tracker-12w-backup.json"; a.click();
+  URL.revokeObjectURL(url); showToast("Backup JSON downloaded");
+}
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && typeof parsed === "object") { state = parsed; saveState(); renderAll(); showToast("Backup imported!"); }
+    } catch { showToast("Invalid JSON file"); }
+  };
+  reader.readAsText(file); event.target.value = "";
+}
+function switchView(view) {
+  document.getElementById("workoutView").style.display = view === "workout" ? "block" : "none";
+  document.getElementById("insightsView").style.display = view === "insights" ? "block" : "none";
+  document.getElementById("tabWorkoutBtn").classList.toggle("active-tab", view === "workout");
+  document.getElementById("tabInsightsBtn").classList.toggle("active-tab", view === "insights");
+  if (view === "insights") renderInsights();
+}
+function renderInsights() {
+  let loggedSessions = 0, totalVolume = 0, readyCount = 0;
+  for (let w = 1; w <= 12; w++) {
+    const v = WEEK_VARIATION[w];
+    DAYS.forEach(d => {
+      const s = state[`w${w}|${d.key}`];
+      if (!s) return;
+      let hasData = false;
+      const spec = PROGRAM[v][d.key];
+      spec.exercises.forEach((baseEx, idx) => {
+        const swap = s.swaps && s.swaps[idx];
+        const ex = swap ? { ...baseEx, ...swap } : baseEx;
+        const arr = (s.sets && s.sets[idx]) || [];
+        arr.forEach(set => { if (set.weight && set.reps) { hasData = true; totalVolume += Number(set.weight) * Number(set.reps); } });
+        if (checkProgressionReady(ex, arr)) readyCount++;
+      });
+      (s.extraExercises || []).forEach(ex => {
+        const arr = ex.setsData || [];
+        arr.forEach(set => { if (set.weight && set.reps) { hasData = true; totalVolume += Number(set.weight) * Number(set.reps); } });
+        if (checkProgressionReady(ex, arr)) readyCount++;
+      });
+      if (hasData || s.cardioDone) loggedSessions++;
+    });
+  }
+  document.getElementById("insightsSummary").innerHTML = `
+    <div class="stat-card"><div class="ex-meta">Logged Sessions</div><div class="stat-value">${loggedSessions}</div><div class="ex-meta">Across Weeks 1–12</div></div>
+    <div class="stat-card"><div class="ex-meta">Total Logged Volume</div><div class="stat-value">${Math.round(totalVolume).toLocaleString()}</div><div class="ex-meta">Sum of (weight × reps)</div></div>
+    <div class="stat-card"><div class="ex-meta">Progression Signals</div><div class="stat-value">${readyCount}</div><div class="ex-meta">Exercises hitting top of rep range</div></div>
+  `;
+  const variation = WEEK_VARIATION[currentWeek];
+  const sessionSpec = PROGRAM[variation][currentDay];
+  const s = getSessionData(currentWeek, currentDay);
+  const items = [
+    ...sessionSpec.exercises.map((baseEx, idx) => {
+      const swap = s.swaps[idx];
+      return { name: swap ? `${swap.name} (swap)` : baseEx.name, ex: swap ? { ...baseEx, ...swap } : baseEx, arr: s.sets[idx] || [] };
+    }),
+    ...s.extraExercises.map(ex => ({ name: `${ex.name} (added)`, ex, arr: ex.setsData || [] }))
+  ];
+  const rows = items.map(item => {
+    const maxWt = Math.max(0, ...item.arr.map(x => Number(x.weight) || 0));
+    const bestReps = Math.max(0, ...item.arr.map(x => Number(x.reps) || 0));
+    const e1rm = maxWt && bestReps ? Math.round(maxWt * (1 + bestReps / 30)) : "-";
+    const ready = checkProgressionReady(item.ex, item.arr);
+    return `<tr>
+      <td style="padding:8px 6px;font-weight:600;">${escapeHtml(item.name)}</td>
+      <td style="padding:8px 6px;">${maxWt || "-"}</td>
+      <td style="padding:8px 6px;">${e1rm}</td>
+      <td style="padding:8px 6px;">${ready ? `<span class="badge badge-green">Increase Weight</span>` : `<span class="badge badge-amber">Build Reps</span>`}</td>
+    </tr>`;
+  }).join("");
+  document.getElementById("progressionTableCard").innerHTML = `
+    <div class="ex-title" style="margin-bottom:8px;">Current View Snapshot — Week ${currentWeek} (${currentDay})</div>
+    <table class="sets-table">
+      <thead><tr><th>Exercise</th><th>Top Weight</th><th>Est. 1RM</th><th>Double Progression</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="4" class="ex-meta">No strength lifts on this day.</td></tr>`}</tbody>
+    </table>
+  `;
+}
+function renderAll() { renderWeekPills(); renderDayTabs(); renderSession(); }
+renderAll();
+</script>
+</body>
+</html>
