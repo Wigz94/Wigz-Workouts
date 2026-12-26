@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Wigz Workoutz</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 14px 12px 56px;
+    }
+
+    .app { max-width: 820px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .pill {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active { background: var(--accent); color: #07131d; }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .action-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .action-tile:hover { border-color: var(--accent); }
+    .tile-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .tile-title { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+    .tile-desc { font-size: 0.84rem; color: var(--muted); }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.2rem; font-weight: 800; margin-top: 2px; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    select, input, textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ex-name { font-weight: 700; font-size: 0.98rem; }
+    .ex-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .prev-line {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    .badge-prog { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-info { background: var(--accent-soft); color: var(--accent); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .sets-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .sets-table th { text-align: left; font-size: 0.72rem; color: var(--muted); font-weight: 600; padding: 0 3px 6px; }
+    .sets-table td { padding: 3px; }
+    .set-num { font-size: 0.82rem; color: var(--muted); font-weight: 700; width: 38px; }
+    .mini-input { width: 100%; min-width: 60px; text-align: center; padding: 9px 6px; }
+
+    .ex-actions, .io-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+
+    .swap-panel {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #07131d; border-color: var(--accent); }
+    button.danger { color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-soft); }
+
+    .log-box {
+      width: 100%;
+      min-height: 140px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .status { font-size: 0.82rem; color: var(--ok); min-height: 18px; margin-top: 6px; }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .empty-note { color: var(--muted); font-size: 0.88rem; padding: 12px 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>Wigz Workoutz</h1>
+        <div class="sub" id="activeContextSub">Hub &bull; Variations A, B &amp; C</div>
+      </div>
+      <div class="nav-pills">
+        <button class="pill active" data-view="hub" type="button">Home</button>
+        <button class="pill" data-view="workout" type="button">Workout Now</button>
+        <button class="pill" data-view="metrics" type="button">View Metrics</button>
+      </div>
+    </div>
+
+    <section id="view-hub">
+      <div class="hub-grid">
+        <button class="action-tile" id="goWorkoutBtn" type="button">
+          <span class="tile-tag">Session Logger</span>
+          <span class="tile-title">Workout Now</span>
+          <span class="tile-desc">Pick Variation A, B, or C and day; add/remove sets, swap or remove exercises for the session, and add alternates.</span>
+        </button>
+        <button class="action-tile" id="goMetricsBtn" type="button">
+          <span class="tile-tag">Historic Performance</span>
+          <span class="tile-title">View Metrics</span>
+          <span class="tile-desc">Inspect session volume, lift progression, and effort trends from your saved logs.</span>
+        </button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Logged Sessions</div>
+          <div class="stat-val" id="statSessions">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Logged Sets</div>
+          <div class="stat-val" id="statSets">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Current Selection</div>
+          <div class="stat-val" id="statCurrent" style="font-size:0.95rem; margin-top:5px;">Var A &bull; Upper A</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ex-name">Backup &amp; Data</div>
+        <div class="ex-meta">Your logs save locally in this browser. Export a JSON backup anytime or import one from another session.</div>
+        <div class="io-row">
+          <button id="exportBtnHub" type="button">Export JSON Backup</button>
+          <button id="importBtnHub" type="button">Import JSON Backup</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </div>
+        <div class="status" id="hubStatus"></div>
+      </div>
+    </section>
+
+    <section id="view-workout" class="hidden">
+      <section class="controls">
+        <label class="field">
+          Variation
+          <select id="varSelect">
+            <option value="A">Variation A</option>
+            <option value="B">Variation B</option>
+            <option value="C">Variation C</option>
+          </select>
+        </label>
+        <label class="field">
+          Workout Day
+          <select id="daySelect">
+            <option value="Upper A">Mon / Upper A</option>
+            <option value="Lower A">Tue / Lower A</option>
+            <option value="Upper B">Thu / Upper B</option>
+            <option value="Lower B">Fri / Lower B</option>
+            <option value="Physique">Sat / Physique + Cardio (Opt.)</option>
+          </select>
+        </label>
+        <label class="field">
+          Session Label (Optional)
+          <input type="text" id="sessionLabelInput" placeholder="e.g., Dec 26 or Cycle 1" />
+        </label>
+      </section>
+
+      <main id="exercisesContainer"></main>
+
+      <div class="card">
+        <div class="ex-top">
+          <div>
+            <div class="ex-name">Session Overrides</div>
+            <div class="ex-meta">Changes only apply to this workout variation &amp; day&mdash;your base template stays intact.</div>
+          </div>
+          <div class="ex-actions" style="margin-top:0;">
+            <button class="primary" id="toggleAddExBtn" type="button">+ Add Alternate Exercise</button>
+            <button id="restoreSessionBtn" type="button">Restore Default Exercises</button>
+          </div>
+        </div>
+
+        <div id="addExPanel" class="swap-panel hidden">
+          <div class="form-grid">
+            <input type="text" id="newExName" placeholder="Exercise name (e.g., Seated machine fly)" />
+            <input type="number" id="newExSets" min="1" max="12" value="2" placeholder="Sets" />
+            <input type="number" id="newExMin" min="1" max="50" value="10" placeholder="Min reps" />
+            <input type="number" id="newExMax" min="1" max="50" value="15" placeholder="Max reps" />
+          </div>
+          <input type="text" id="newExNote" placeholder="Optional note (e.g., Alternate &bull; 0-2 RIR)" style="margin-bottom:8px;" />
+          <div class="ex-actions" style="margin-top:0;">
+            <button class="primary" id="saveNewExBtn" type="button">Add to This Workout</button>
+            <button id="cancelNewExBtn" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="ex-top">
+          <div>
+            <div class="ex-name">Chat Log Output</div>
+            <div class="ex-meta">Copy and paste into your Workout Plan notebook chat or here for progression insights.</div>
+          </div>
+          <button class="primary" id="copyLogBtn" type="button">Copy Log for Chat</button>
+        </div>
+        <textarea id="logPreview" class="log-box" readonly></textarea>
+        <div class="status" id="workoutStatus"></div>
+      </section>
+    </section>
+
+    <section id="view-metrics" class="hidden">
+      <div class="card">
+        <div class="ex-name">Session Volume Over Logged Workouts</div>
+        <div class="ex-meta">Tracks total weight &times; reps (lbs) across sessions that have logged entries.</div>
+        <canvas id="volumeChart" width="760" height="220"></canvas>
+        <div id="volumeEmpty" class="empty-note hidden">No logged workouts yet. Tap <strong>Workout Now</strong> to enter sets and your historic charts will populate here.</div>
+      </div>
+
+      <div class="card">
+        <div class="ex-top">
+          <div>
+            <div class="ex-name">Lift Progression</div>
+            <div class="ex-meta">Top set weight (lbs) and Epley estimated 1RM across logged sessions for the selected exercise.</div>
+          </div>
+        </div>
+        <label class="field" style="margin-bottom:8px;">
+          Exercise
+          <select id="metricExerciseSelect"></select>
+        </label>
+        <canvas id="liftChart" width="760" height="220"></canvas>
+        <div id="liftSummary" class="ex-meta" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PROGRAM = {
+      A: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Pull-ups / assisted pull-ups", sets: 3, minReps: 6, maxReps: 10, note: "Compound - 1-2 RIR" },
+          { name: "Seated cable row", sets: 2, minReps: 6, maxReps: 8, note: "1-2 RIR" },
+          { name: "Pec deck fly", sets: 2, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Standing cable curl", sets: 3, minReps: 8, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Cable pushdown", sets: 3, minReps: 8, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower A": [
+          { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0-2 RIR" },
+          { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Dumbbell lateral step-up", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 0-2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "Cable crunch", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Upper B": [
+          { name: "Smith incline press", sets: 3, minReps: 8, maxReps: 12, note: "Compound - 1-2 RIR" },
+          { name: "Chest-supported machine row", sets: 2, minReps: 10, maxReps: 12, note: "1-2 RIR" },
+          { name: "Seated dumbbell shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "1-2 RIR" },
+          { name: "Neutral-grip pulldown", sets: 2, minReps: 10, maxReps: 12, note: "1-2 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Isolation - 0-2 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Dumbbell hammer curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Overhead cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell Bulgarian split squat", sets: 3, minReps: 8, maxReps: 12, note: "Per side - 1-2 RIR" },
+          { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "1-2 RIR" },
+          { name: "Seated or lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "Keep choice consistent" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0-2 RIR" },
+          { name: "Hanging knee raise", sets: 2, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Physique": [
+          { name: "Cable chest fly", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional - 2-3 RIR" },
+          { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Preacher curl", sets: 2, minReps: 10, maxReps: 12, note: "Optional - 2-3 RIR" },
+          { name: "Rope pushdown", sets: 2, minReps: 10, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15-20 min" }
+        ]
+      },
+      B: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Machine lat pulldown", sets: 3, minReps: 8, maxReps: 10, note: "1-2 RIR" },
+          { name: "Supported single-arm dumbbell row", sets: 2, minReps: 8, maxReps: 10, note: "Per side - 1-2 RIR" },
+          { name: "Flat dumbbell press", sets: 2, minReps: 10, maxReps: 12, note: "1-2 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Single-arm cable curl", sets: 3, minReps: 8, maxReps: 12, note: "Per side - 0-2 RIR" },
+          { name: "Triceps dip machine", sets: 3, minReps: 8, maxReps: 12, note: "0-2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower A": [
+          { name: "Hack squat", sets: 3, minReps: 6, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Lying leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0-2 RIR" },
+          { name: "Single-leg leg press", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 0-2 RIR" },
+          { name: "Dumbbell walking lunge", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 0-2 RIR" },
+          { name: "Leg press calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "Ab wheel rollout", sets: 2, minReps: 6, maxReps: 10, note: "0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Upper B": [
+          { name: "Barbell incline press", sets: 3, minReps: 8, maxReps: 12, note: "Smith alt - 1-2 RIR" },
+          { name: "Chest-supported dumbbell row", sets: 2, minReps: 10, maxReps: 12, note: "1-2 RIR" },
+          { name: "Arnold press", sets: 2, minReps: 8, maxReps: 12, note: "1-2 RIR" },
+          { name: "Straight-arm cable pulldown", sets: 2, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "Dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Isolation - 0-2 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Incline dumbbell curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Dumbbell skull crusher", sets: 3, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell reverse lunge", sets: 3, minReps: 8, maxReps: 12, note: "Per side - 1-2 RIR" },
+          { name: "Leg press", sets: 3, minReps: 10, maxReps: 15, note: "1-2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0-2 RIR" },
+          { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Physique": [
+          { name: "Chest press machine", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional - 2-3 RIR" },
+          { name: "Dumbbell shrug", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Dumbbell wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "Optional - 2-3 RIR" },
+          { name: "Supported dumbbell triceps kickback", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Pallof press", sets: 2, minReps: 12, maxReps: 12, note: "Per side - 2-3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15-20 min" }
+        ]
+      },
+      C: {
+        "Upper A": [
+          { name: "Barbell bench press", sets: 3, minReps: 5, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Chin-ups", sets: 3, minReps: 6, maxReps: 10, note: "1-2 RIR" },
+          { name: "Single-arm cable row", sets: 2, minReps: 8, maxReps: 12, note: "Per side - 1-2 RIR" },
+          { name: "Independent-arm plate-loaded flat chest press", sets: 2, minReps: 10, maxReps: 15, note: "1-2 RIR" },
+          { name: "Leaning cable lateral raise", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Preacher curl", sets: 3, minReps: 8, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Overhead dumbbell triceps extension", sets: 3, minReps: 8, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Incline treadmill cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower A": [
+          { name: "Plate-loaded leg press", sets: 3, minReps: 6, maxReps: 8, note: "Compound - 1-2 RIR" },
+          { name: "Seated leg curl", sets: 3, minReps: 8, maxReps: 12, note: "0-2 RIR" },
+          { name: "Leg extension", sets: 2, minReps: 10, maxReps: 12, note: "Isolation - 0-2 RIR" },
+          { name: "Dumbbell lateral lunge", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 0-2 RIR" },
+          { name: "Standing calf raise", sets: 3, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "Weighted decline crunch", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Upper B": [
+          { name: "Independent-arm plate-loaded incline press", sets: 3, minReps: 8, maxReps: 12, note: "Compound - 1-2 RIR" },
+          { name: "Single-arm cable row", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 1-2 RIR" },
+          { name: "Smith machine shoulder press", sets: 2, minReps: 8, maxReps: 12, note: "1-2 RIR" },
+          { name: "Machine lat pulldown", sets: 2, minReps: 10, maxReps: 12, note: "1-2 RIR" },
+          { name: "Single-arm cable lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Per side - 0-2 RIR" },
+          { name: "Cable face pull", sets: 2, minReps: 12, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Bayesian cable curl", sets: 3, minReps: 10, maxReps: 15, note: "Isolation - 0-2 RIR" },
+          { name: "Single-arm cross-body cable triceps extension", sets: 3, minReps: 10, maxReps: 15, note: "Per side - 0-2 RIR" },
+          { name: "Treadmill / elliptical cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Lower B": [
+          { name: "Dumbbell step-up", sets: 3, minReps: 8, maxReps: 12, note: "Per side - 1-2 RIR" },
+          { name: "Hack squat", sets: 3, minReps: 10, maxReps: 15, note: "1-2 RIR" },
+          { name: "Lying leg curl", sets: 3, minReps: 10, maxReps: 15, note: "0-2 RIR" },
+          { name: "45-degree back extension", sets: 2, minReps: 12, maxReps: 15, note: "0-2 RIR" },
+          { name: "Seated calf raise", sets: 3, minReps: 12, maxReps: 20, note: "0-2 RIR" },
+          { name: "Cable woodchopper", sets: 2, minReps: 10, maxReps: 15, note: "Per side - 0-2 RIR" },
+          { name: "Bike cardio (min)", sets: 1, minReps: 10, maxReps: 15, note: "10-15 min" }
+        ],
+        "Physique": [
+          { name: "Low-to-high cable fly", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Seated dumbbell lateral raise", sets: 2, minReps: 12, maxReps: 20, note: "Optional - 2-3 RIR" },
+          { name: "Reverse pec deck", sets: 2, minReps: 12, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Single-arm cable curl", sets: 2, minReps: 10, maxReps: 12, note: "Per side - 2-3 RIR" },
+          { name: "Triceps dip machine", sets: 2, minReps: 10, maxReps: 15, note: "Optional - 2-3 RIR" },
+          { name: "Reverse wrist curl", sets: 2, minReps: 15, maxReps: 20, note: "Optional - 2-3 RIR" },
+          { name: "Cardio of choice (min)", sets: 1, minReps: 15, maxReps: 20, note: "15-20 min" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "wigz_workoutz_v2";
+    let state = loadState();
+    let openSwapId = null;
+
+    const varSelect = document.getElementById("varSelect");
+    const daySelect = document.getElementById("daySelect");
+    const sessionLabelInput = document.getElementById("sessionLabelInput");
+    const container = document.getElementById("exercisesContainer");
+    const logPreview = document.getElementById("logPreview");
+    const workoutStatus = document.getElementById("workoutStatus");
+    const hubStatus = document.getElementById("hubStatus");
+    const metricExerciseSelect = document.getElementById("metricExerciseSelect");
+
+    varSelect.value = ["A", "B", "C"].includes(state.variation) ? state.variation : "A";
+    daySelect.value = PROGRAM[varSelect.value][state.day] ? state.day : "Upper A";
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && typeof raw === "object") {
+          return { variation: raw.variation || "A", day: raw.day || "Upper A", sessions: raw.sessions || {} };
+        }
+      } catch {}
+      return { variation: "A", day: "Upper A", sessions: {} };
+    }
+
+    function saveState() {
+      state.variation = varSelect.value;
+      state.day = daySelect.value;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      updateHubSummary();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function sessionKey(v = varSelect.value, d = daySelect.value) { return `${v}_${d}`; }
+
+    function ensureSession(v = varSelect.value, d = daySelect.value) {
+      const sk = sessionKey(v, d);
+      if (!state.sessions[sk]) {
+        const base = (PROGRAM[v]?.[d] || []).map((ex, idx) => ({
+          id: `base_${idx}`,
+          name: ex.name,
+          originalName: ex.name,
+          minReps: ex.minReps,
+          maxReps: ex.maxReps,
+          note: ex.note || "",
+          source: "base",
+          swapped: false,
+          removed: false,
+          sets: Array.from({ length: ex.sets }, () => ({ weight: "", reps: "", rir: "" }))
+        }));
+        state.sessions[sk] = { label: "", items: base };
+      }
+      const sess = state.sessions[sk];
+      if (!Array.isArray(sess.items)) sess.items = [];
+      return sess;
+    }
+
+    function rebuildExerciseDropdown() {
+      const names = new Set(
+        Object.values(PROGRAM).flatMap(v => Object.values(v).flatMap(list => list.map(e => e.name)))
+      );
+      Object.values(state.sessions || {}).forEach(sess => {
+        (sess.items || []).forEach(it => {
+          if (it && it.name && !it.removed) names.add(it.name);
+        });
+      });
+      const list = Array.from(names).filter(n => !n.toLowerCase().includes("cardio")).sort();
+      const prevVal = metricExerciseSelect.value;
+      metricExerciseSelect.innerHTML = "";
+      list.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        metricExerciseSelect.appendChild(opt);
+      });
+      if (prevVal && list.includes(prevVal)) metricExerciseSelect.value = prevVal;
+    }
+
+    function switchView(viewName) {
+      ["hub", "workout", "metrics"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      if (viewName === "workout") renderWorkout();
+      if (viewName === "metrics") {
+        rebuildExerciseDropdown();
+        renderMetrics();
+      }
+      updateHubSummary();
+    }
+
+    document.querySelectorAll(".pill").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+    document.getElementById("goWorkoutBtn").addEventListener("click", () => switchView("workout"));
+    document.getElementById("goMetricsBtn").addEventListener("click", () => switchView("metrics"));
+
+    function getLoggedSessions() {
+      return Object.entries(state.sessions || {})
+        .map(([sk, sess]) => {
+          let totalSets = 0, totalVolume = 0;
+          const items = (sess.items || []).filter(it => !it.removed);
+          for (const it of items) {
+            for (const r of (it.sets || [])) {
+              const wt = Number(r.weight), rp = Number(r.reps);
+              if (r.weight !== "" || r.reps !== "" || r.rir !== "") totalSets++;
+              if (!Number.isNaN(wt) && !Number.isNaN(rp) && wt > 0 && rp > 0) totalVolume += wt * rp;
+            }
+          }
+          const [v, ...dParts] = sk.split("_");
+          const day = dParts.join("_");
+          const label = sess.label ? `Var ${v} ${day} (${sess.label})` : `Var ${v} ${day}`;
+          return { sk, sess, items, totalSets, totalVolume, label };
+        })
+        .filter(s => s.totalSets > 0);
+    }
+
+    function updateHubSummary() {
+      const sessions = getLoggedSessions();
+      const setCount = sessions.reduce((acc, s) => acc + s.totalSets, 0);
+      document.getElementById("statSessions").textContent = String(sessions.length);
+      document.getElementById("statSets").textContent = String(setCount);
+      document.getElementById("statCurrent").textContent = `Var ${varSelect.value} - ${daySelect.value}`;
+      document.getElementById("activeContextSub").textContent = `Variation ${varSelect.value} - ${daySelect.value}`;
+    }
+
+    function formatSetSummary(rows) {
+      if (!Array.isArray(rows)) return "";
+      return rows
+        .filter(r => r && (r.weight !== "" || r.reps !== "" || r.rir !== ""))
+        .map(r => `${r.weight !== "" ? `${r.weight}lb` : "BW/-"}${r.reps !== "" ? `x${r.reps}` : ""}${r.rir !== "" ? ` @${r.rir}RIR` : ""}`)
+        .join(", ");
+    }
+
+    function findPreviousLog(exName) {
+      const curSk = sessionKey(varSelect.value, daySelect.value);
+      for (const [sk, sess] of Object.entries(state.sessions || {})) {
+        if (sk === curSk) continue;
+        const match = (sess.items || []).find(it => !it.removed && it.name === exName);
+        if (match) {
+          const s = formatSetSummary(match.sets);
+          if (s) return `Last logged (${sk.replace("_", " ")}): ${s}`;
+        }
+      }
+      return "No prior log yet for this exercise";
+    }
+
+    function isReadyToProgress(ex, rows) {
+      if (ex.name.toLowerCase().includes("cardio")) return false;
+      const filled = rows.filter(r => r.reps !== "" && Number(r.reps) >= ex.maxReps);
+      return rows.length > 0 && filled.length === rows.length;
+    }
+
+    function renderWorkout() {
+      saveState();
+      const sess = ensureSession();
+      sessionLabelInput.value = sess.label || "";
+      container.innerHTML = "";
+
+      const activeItems = sess.items.filter(it => !it.removed);
+      const removedItems = sess.items.filter(it => it.removed);
+
+      if (!activeItems.length) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "card";
+        emptyCard.innerHTML = `<div class="ex-name">No active exercises in this session</div><div class="ex-meta">Add an alternate exercise below or restore the default exercises.</div>`;
+        container.appendChild(emptyCard);
+      }
+
+      activeItems.forEach(item => {
+        const ready = isReadyToProgress(item, item.sets);
+        const prevText = findPreviousLog(item.name);
+        const isSwapOpen = openSwapId === item.id;
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const badges = [
+          ready ? `<span class="badge badge-prog">Ready to Increase Weight</span>` : `<span class="badge badge-info">${item.minReps}-${item.maxReps} reps</span>`,
+          item.swapped ? `<span class="badge badge-amber">Swapped</span>` : "",
+          item.source === "added" ? `<span class="badge badge-amber">Alternate</span>` : ""
+        ].filter(Boolean).join(" ");
+
+        card.innerHTML = `
+          <div class="ex-top">
+            <div>
+              <div class="ex-name">${escapeHtml(item.name)}</div>
+              <div class="ex-meta">${item.sets.length} sets x ${item.minReps}-${item.maxReps} reps${item.note ? ` - ${escapeHtml(item.note)}` : ""}</div>
+              ${item.swapped && item.originalName ? `<div class="ex-meta">Session swap for: ${escapeHtml(item.originalName)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">${badges}</div>
+          </div>
+          <div class="prev-line">${escapeHtml(prevText)}</div>
+          <table class="sets-table">
+            <thead><tr><th>Set</th><th>Weight</th><th>Reps</th><th>RIR</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="ex-actions">
+            <button type="button" data-action="addSet">+ Add Set</button>
+            <button type="button" data-action="removeSet">- Remove Set</button>
+            <button type="button" data-action="copyWt">Copy Set 1 Wt</button>
+            <button type="button" data-action="toggleSwap">${isSwapOpen ? "Close Swap" : "Swap Exercise"}</button>
+            <button type="button" class="danger" data-action="removeEx">Remove for Session</button>
+          </div>
+          <div class="swap-panel ${isSwapOpen ? "" : "hidden"}">
+            <div class="form-grid">
+              <input type="text" class="swap-name" value="${escapeHtml(item.name)}" placeholder="Replacement exercise name" />
+              <input type="number" class="swap-min" min="1" max="50" value="${item.minReps}" placeholder="Min" />
+              <input type="number" class="swap-max" min="1" max="50" value="${item.maxReps}" placeholder="Max" />
+              <button type="button" class="primary" data-action="applySwap">Apply Swap</button>
+            </div>
+            <div class="ex-actions" style="margin-top:0;">
+              ${item.swapped ? `<button type="button" data-action="resetSwap">Reset to Default</button>` : ""}
+            </div>
+          </div>
+        `;
+
+        const tbody = card.querySelector("tbody");
+        item.sets.forEach((r, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="set-num">S${idx + 1}</td>
+            <td><input class="mini-input" type="number" inputmode="decimal" step="any" placeholder="wt" value="${r.weight}" data-idx="${idx}" data-field="weight" /></td>
+            <td><input class="mini-input" type="number" inputmode="numeric" step="1" placeholder="${item.minReps}-${item.maxReps}" value="${r.reps}" data-idx="${idx}" data-field="reps" /></td>
+            <td><input class="mini-input" type="number" inputmode="decimal" step="0.5" placeholder="RIR" value="${r.rir}" data-idx="${idx}" data-field="rir" /></td>
+          `;
+          tr.querySelectorAll("input").forEach(inp => {
+            inp.addEventListener("input", e => {
+              item.sets[Number(e.target.dataset.idx)][e.target.dataset.field] = e.target.value;
+              saveState();
+              updateLogPreview();
+            });
+            inp.addEventListener("change", () => renderWorkout());
+          });
+          tbody.appendChild(tr);
+        });
+
+        card.querySelector('[data-action="addSet"]').addEventListener("click", () => {
+          const last = item.sets[item.sets.length - 1];
+          item.sets.push({ weight: last ? last.weight : "", reps: "", rir: "" });
+          saveState();
+          renderWorkout();
+          workoutStatus.textContent = `Added set to ${item.name}.`;
+        });
+
+        card.querySelector('[data-action="removeSet"]').addEventListener("click", () => {
+          if (item.sets.length <= 1) {
+            workoutStatus.textContent = "Keep at least 1 set (or remove the exercise for this session).";
+            return;
+          }
+          item.sets.pop();
+          saveState();
+          renderWorkout();
+          workoutStatus.textContent = `Removed last set from ${item.name}.`;
+        });
+
+        card.querySelector('[data-action="copyWt"]').addEventListener("click", () => {
+          const firstWt = item.sets[0]?.weight;
+          if (firstWt === "" || firstWt === undefined) return;
+          item.sets.forEach(r => { r.weight = firstWt; });
+          saveState();
+          renderWorkout();
+        });
+
+        card.querySelector('[data-action="toggleSwap"]').addEventListener("click", () => {
+          openSwapId = openSwapId === item.id ? null : item.id;
+          renderWorkout();
+        });
+
+        card.querySelector('[data-action="applySwap"]').addEventListener("click", () => {
+          const newName = card.querySelector(".swap-name").value.trim();
+          const newMin = Math.max(1, Number(card.querySelector(".swap-min").value) || item.minReps);
+          const newMax = Math.max(newMin, Number(card.querySelector(".swap-max").value) || item.maxReps);
+          if (!newName) return;
+          if (!item.originalName) item.originalName = item.name;
+          item.name = newName;
+          item.minReps = newMin;
+          item.maxReps = newMax;
+          item.swapped = true;
+          openSwapId = null;
+          saveState();
+          renderWorkout();
+          workoutStatus.textContent = "Swapped exercise for this session only.";
+        });
+
+        const resetBtn = card.querySelector('[data-action="resetSwap"]');
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            item.name = item.originalName || item.name;
+            item.swapped = false;
+            openSwapId = null;
+            saveState();
+            renderWorkout();
+          });
+        }
+
+        card.querySelector('[data-action="removeEx"]').addEventListener("click", () => {
+          item.removed = true;
+          if (openSwapId === item.id) openSwapId = null;
+          saveState();
+          renderWorkout();
+          workoutStatus.textContent = `Removed ${item.name} for this session.`;
+        });
+
+        container.appendChild(card);
+      });
+
+      if (removedItems.length) {
+        const remCard = document.createElement("div");
+        remCard.className = "card";
+        remCard.innerHTML = `<div class="ex-name">Removed for This Session</div><div class="ex-actions"></div>`;
+        const row = remCard.querySelector(".ex-actions");
+        removedItems.forEach(it => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = `Restore ${it.name}`;
+          btn.addEventListener("click", () => { it.removed = false; saveState(); renderWorkout(); });
+          row.appendChild(btn);
+        });
+        container.appendChild(remCard);
+      }
+
+      updateLogPreview();
+    }
+
+    function updateLogPreview() {
+      const v = varSelect.value, d = daySelect.value;
+      const sess = ensureSession(v, d);
+      const header = sess.label ? `Variation ${v} - ${d} (${sess.label})` : `Variation ${v} - ${d}`;
+      const lines = [header];
+
+      (sess.items || []).filter(it => !it.removed).forEach(item => {
+        const parts = (item.sets || [])
+          .filter(r => r && (r.weight !== "" || r.reps !== "" || r.rir !== ""))
+          .map((r, i) => `S${i + 1}:${r.weight !== "" ? `${r.weight}lb` : "BW/-"}${r.reps !== "" ? `x${r.reps}` : ""}${r.rir !== "" ? ` @${r.rir}RIR` : ""}`);
+        if (parts.length > 0) {
+          const tag = item.source === "added" ? " (alternate)" : (item.swapped ? " (swap)" : "");
+          lines.push(`- ${item.name}${tag}: ${parts.join(", ")}`);
+        }
+      });
+
+      logPreview.value = lines.length > 1 ? lines.join("\n") : `${lines[0]}\n(Enter weights/reps above to generate log)`;
+    }
+
+    document.getElementById("toggleAddExBtn").addEventListener("click", () => document.getElementById("addExPanel").classList.toggle("hidden"));
+    document.getElementById("cancelNewExBtn").addEventListener("click", () => document.getElementById("addExPanel").classList.add("hidden"));
+
+    document.getElementById("saveNewExBtn").addEventListener("click", () => {
+      const name = document.getElementById("newExName").value.trim();
+      const setsCount = Math.max(1, Number(document.getElementById("newExSets").value) || 2);
+      const minReps = Math.max(1, Number(document.getElementById("newExMin").value) || 8);
+      const maxReps = Math.max(minReps, Number(document.getElementById("newExMax").value) || 12);
+      const note = document.getElementById("newExNote").value.trim() || "Alternate - session only";
+      if (!name) return;
+
+      const sess = ensureSession();
+      sess.items.push({
+        id: `add_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name, originalName: name, minReps, maxReps, note,
+        source: "added", swapped: false, removed: false,
+        sets: Array.from({ length: setsCount }, () => ({ weight: "", reps: "", rir: "" }))
+      });
+
+      document.getElementById("newExName").value = "";
+      document.getElementById("newExNote").value = "";
+      document.getElementById("addExPanel").classList.add("hidden");
+      saveState();
+      renderWorkout();
+      workoutStatus.textContent = `Added ${name} to this workout.`;
+    });
+
+    document.getElementById("restoreSessionBtn").addEventListener("click", () => {
+      const v = varSelect.value, d = daySelect.value, sk = sessionKey(v, d);
+      const base = (PROGRAM[v]?.[d] || []).map((ex, idx) => ({
+        id: `base_${idx}`, name: ex.name, originalName: ex.name,
+        minReps: ex.minReps, maxReps: ex.maxReps, note: ex.note || "",
+        source: "base", swapped: false, removed: false,
+        sets: Array.from({ length: ex.sets }, () => ({ weight: "", reps: "", rir: "" }))
+      }));
+      state.sessions[sk] = { label: sessionLabelInput.value.trim(), items: base };
+      openSwapId = null;
+      saveState();
+      renderWorkout();
+      workoutStatus.textContent = "Restored default exercises for this session.";
+    });
+
+    sessionLabelInput.addEventListener("input", () => {
+      ensureSession().label = sessionLabelInput.value;
+      saveState();
+      updateLogPreview();
+    });
+
+    function drawBarSeries(canvas, labels, values, unitLabel) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!values.length) return;
+      const maxVal = Math.max(...values, 1);
+      const padL = 48, padR = 16, padT = 18, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      ctx.strokeStyle = "#2c3342";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(String(Math.round(maxVal)), 6, padT + 10);
+      ctx.fillText("0", 24, padT + plotH);
+
+      const step = plotW / values.length;
+      const barW = Math.max(14, Math.min(44, step * 0.58));
+
+      values.forEach((val, idx) => {
+        const barH = (val / maxVal) * (plotH - 8);
+        const x = padL + idx * step + (step - barW) / 2;
+        const y = padT + plotH - barH;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(x, y, barW, barH);
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(labels[idx], x, padT + plotH + 14);
+        ctx.fillText(`${Math.round(val)} ${unitLabel}`, x, Math.max(12, y - 4));
+      });
+    }
+
+    function renderMetrics() {
+      const sessions = getLoggedSessions();
+      const volCanvas = document.getElementById("volumeChart");
+      const volEmpty = document.getElementById("volumeEmpty");
+
+      if (!sessions.length) {
+        volCanvas.classList.add("hidden");
+        volEmpty.classList.remove("hidden");
+      } else {
+        volCanvas.classList.remove("hidden");
+        volEmpty.classList.add("hidden");
+        drawBarSeries(volCanvas, sessions.map(s => s.label), sessions.map(s => s.totalVolume), "lb");
+      }
+
+      const exName = metricExerciseSelect.value;
+      const liftPoints = [];
+      sessions.forEach(s => {
+        const match = s.items.find(it => it.name === exName);
+        if (!match) return;
+        let topWt = 0, bestE1rm = 0;
+        (match.sets || []).forEach(r => {
+          const wt = Number(r.weight), rp = Number(r.reps);
+          if (!Number.isNaN(wt) && wt > topWt) topWt = wt;
+          if (!Number.isNaN(wt) && !Number.isNaN(rp) && wt > 0 && rp > 0) {
+            const e1rm = wt * (1 + rp / 30);
+            if (e1rm > bestE1rm) bestE1rm = e1rm;
+          }
+        });
+        if (topWt > 0 || bestE1rm > 0) liftPoints.push({ label: s.label, topWt, bestE1rm });
+      });
+
+      const liftCanvas = document.getElementById("liftChart");
+      const liftSummary = document.getElementById("liftSummary");
+      if (!liftPoints.length) {
+        liftCanvas.getContext("2d").clearRect(0, 0, liftCanvas.width, liftCanvas.height);
+        liftSummary.textContent = `No logged sets yet for "${exName}".`;
+      } else {
+        drawBarSeries(liftCanvas, liftPoints.map(p => p.label), liftPoints.map(p => p.bestE1rm || p.topWt), "e1RM");
+        const latest = liftPoints[liftPoints.length - 1];
+        liftSummary.textContent = `Latest (${latest.label}): Top wt ${latest.topWt} lb - Est. 1RM ${Math.round(latest.bestE1rm)} lb`;
+      }
+    }
+
+    document.getElementById("copyLogBtn").addEventListener("click", async () => {
+      updateLogPreview();
+      try {
+        await navigator.clipboard.writeText(logPreview.value);
+        workoutStatus.textContent = "Copied to clipboard - paste into your Workout Plan notebook chat or here.";
+      } catch {
+        logPreview.select();
+        document.execCommand("copy");
+        workoutStatus.textContent = "Selected log text - press Copy/Paste to send to chat.";
+      }
+    });
+
+    document.getElementById("exportBtnHub").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wigz-workoutz-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      hubStatus.textContent = "Exported JSON backup.";
+    });
+
+    document.getElementById("importBtnHub").addEventListener("click", () => document.getElementById("importFile").click());
+
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === "object" && parsed.sessions) {
+            state = parsed;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            updateHubSummary();
+            renderWorkout();
+            rebuildExerciseDropdown();
+            renderMetrics();
+            hubStatus.textContent = "Imported backup successfully.";
+          }
+        } catch {
+          hubStatus.textContent = "Could not read backup file.";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    [varSelect, daySelect].forEach(el => {
+      el.addEventListener("change", () => { openSwapId = null; saveState(); renderWorkout(); });
+    });
+
+    metricExerciseSelect.addEventListener("change", renderMetrics);
+
+    rebuildExerciseDropdown();
+    updateHubSummary();
+    renderWorkout();
+    renderMetrics();
+  </script>
+</body>
+</html>
